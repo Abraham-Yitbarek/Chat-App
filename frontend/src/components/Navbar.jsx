@@ -10,9 +10,7 @@ import {
     Moon,
     Loader2,
     ChevronDown,
-    Sparkles,
     Home,
-    UserRound,
 } from "lucide-react";
 
 import { useAuthStore } from "../store/useAuthStore.js";
@@ -63,7 +61,7 @@ const Navbar = () => {
         }`;
 
     return (
-        <header className="fixed inset-x-0 top-0 z-50 border-b border-base-300/60 bg-base-100/85 shadow-lg shadow-base-content/[0.025] backdrop-blur-2xl">
+        <header className="relative z-50 w-full shrink-0 border-b border-base-300/60 bg-base-100/85 shadow-lg shadow-base-content/[0.025] backdrop-blur-2xl">
 
             {/* Animated top accent */}
             <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden">
@@ -79,23 +77,19 @@ const Navbar = () => {
                     className="group flex min-w-0 items-center gap-2.5 outline-none sm:gap-3"
                 >
                     <div className="relative">
-                        {/* Logo glow */}
                         <div className="absolute -inset-2 rounded-2xl bg-primary/20 opacity-0 blur-lg transition-opacity duration-500 group-hover:opacity-100" />
 
-                        {/* Logo */}
                         <div className="relative flex size-10 items-center justify-center rounded-[15px] bg-primary text-primary-content shadow-lg shadow-primary/20 transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-[-5deg] group-hover:rounded-xl group-hover:shadow-primary/30 sm:size-11">
                             <MessageSquare
                                 className="size-5 transition-transform duration-300 group-hover:scale-110"
                                 strokeWidth={2.2}
                             />
 
-                            {/* Online indicator */}
                             <span className="absolute -right-1 -top-1 flex size-3.5 items-center justify-center rounded-full border-[2.5px] border-base-100 bg-emerald-500">
                                 <span className="size-1 rounded-full bg-white" />
                             </span>
                         </div>
 
-                        {/* Orbit decoration */}
                         <span className="pointer-events-none absolute -inset-2 animate-[spin_12s_linear_infinite] rounded-full border border-dashed border-primary/0 transition-colors duration-500 group-hover:border-primary/30" />
                     </div>
 
@@ -113,25 +107,27 @@ const Navbar = () => {
                 {/* NAVIGATION ACTIONS */}
                 <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
 
-                    {/* HOME */}
-                    <Link
-                        to="/"
-                        aria-label="Home"
-                        aria-current={isHomePage ? "page" : undefined}
-                        title="Home"
-                        className={`${navLinkClass(isHomePage)} hidden sm:flex`}
-                    >
-                        <Home
-                            size={18}
-                            className="transition-transform duration-300 group-hover:-translate-y-0.5"
-                        />
+                    {/* HOME - AUTHENTICATED USERS ONLY */}
+                    {authUser && (
+                        <Link
+                            to="/"
+                            aria-label="Home"
+                            aria-current={isHomePage ? "page" : undefined}
+                            title="Home"
+                            className={`${navLinkClass(isHomePage)} hidden sm:flex`}
+                        >
+                            <Home
+                                size={18}
+                                className="transition-transform duration-300 group-hover:-translate-y-0.5"
+                            />
 
-                        <span>Home</span>
+                            <span>Home</span>
 
-                        {isHomePage && (
-                            <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-primary" />
-                        )}
-                    </Link>
+                            {isHomePage && (
+                                <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-primary" />
+                            )}
+                        </Link>
+                    )}
 
                     {/* THEME TOGGLE */}
                     <button
@@ -187,6 +183,7 @@ const Navbar = () => {
                         )}
                     </Link>
 
+                    {/* AUTHENTICATED USER ACTIONS */}
                     {authUser && (
                         <>
                             {/* PROFILE */}
@@ -201,7 +198,6 @@ const Navbar = () => {
                                         : "border-base-300/60 bg-base-200/40 hover:border-primary/35 hover:bg-primary/5"
                                 }`}
                             >
-                                {/* Avatar */}
                                 <div className="relative shrink-0">
                                     <div className="absolute -inset-1 rounded-full bg-primary/20 opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100" />
 
@@ -214,7 +210,6 @@ const Navbar = () => {
                                     <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-base-100 bg-emerald-500" />
                                 </div>
 
-                                {/* Username */}
                                 <span className="hidden max-w-28 truncate text-sm font-semibold text-base-content transition-colors group-hover:text-primary sm:block">
                                     {authUser.fullName}
                                 </span>

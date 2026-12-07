@@ -86,29 +86,30 @@ const ProfilePage = () => {
         selectedImg || authUser.profilePic || "/avatar.png";
 
     return (
-        <main className="relative isolate min-h-screen overflow-hidden bg-base-200/60 px-4 pb-12 pt-24 sm:px-6 lg:px-8">
+        <main className="relative isolate h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-base-200/60 px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">
 
             {/* THREE.JS BACKGROUND */}
-            <div className="pointer-events-none fixed inset-0 z-0 opacity-70">
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-60" aria-hidden="true">
                 <ThreeBackground />
             </div>
 
-            {/* Atmospheric gradients */}
-            <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            {/* ATMOSPHERIC GRADIENTS */}
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
                 <div className="absolute -left-40 top-20 size-[420px] rounded-full bg-primary/[0.07] blur-[110px]" />
                 <div className="absolute -right-40 top-1/3 size-[450px] rounded-full bg-secondary/[0.06] blur-[120px]" />
                 <div className="absolute -bottom-40 left-1/3 size-[400px] rounded-full bg-primary/[0.05] blur-[110px]" />
             </div>
 
-            {/* Animated orbital decorations */}
-            <div className="pointer-events-none fixed right-[7%] top-32 z-0 hidden size-56 animate-[spin_35s_linear_infinite] rounded-full border border-primary/10 lg:block">
+            {/* ORBITAL DECORATIONS */}
+            <div className="pointer-events-none absolute right-[7%] top-10 z-0 hidden size-56 animate-[spin_35s_linear_infinite] rounded-full border border-primary/10 lg:block" aria-hidden="true">
                 <div className="absolute -top-2 left-1/2 size-4 rounded-full border border-primary/40 bg-base-100 shadow-[0_0_20px_rgba(100,120,180,0.25)]" />
             </div>
 
-            <div className="pointer-events-none fixed bottom-20 left-[5%] z-0 hidden size-40 animate-[spin_45s_linear_infinite_reverse] rounded-full border border-secondary/10 lg:block">
+            <div className="pointer-events-none absolute bottom-20 left-[5%] z-0 hidden size-40 animate-[spin_45s_linear_infinite_reverse] rounded-full border border-secondary/10 lg:block" aria-hidden="true">
                 <div className="absolute right-2 top-1/2 size-3 rounded-full bg-secondary/30 blur-[2px]" />
             </div>
 
+            {/* MAIN CONTENT */}
             <div className="relative z-10 mx-auto w-full max-w-5xl space-y-8">
 
                 {/* HEADER */}
@@ -141,12 +142,11 @@ const ProfilePage = () => {
                 {/* PROFILE HERO */}
                 <section className="group relative overflow-hidden rounded-[2rem] border border-base-300/60 bg-base-100/65 shadow-xl shadow-base-content/[0.04] backdrop-blur-2xl transition-all duration-500 hover:border-primary/25">
 
-                    {/* Banner */}
+                    {/* BANNER */}
                     <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/15 via-base-200 to-secondary/15 sm:h-56">
 
                         <div className="absolute inset-0 bg-gradient-to-r from-primary/[0.08] via-transparent to-secondary/[0.08]" />
 
-                        {/* Geometric rings */}
                         <div className="absolute -right-12 -top-36 size-96 animate-[spin_60s_linear_infinite] rounded-full border border-primary/15" />
 
                         <div className="absolute -right-2 -top-28 size-72 animate-[spin_45s_linear_infinite_reverse] rounded-full border border-secondary/20" />
@@ -155,7 +155,6 @@ const ProfilePage = () => {
 
                         <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
-                        {/* Decorative floating elements */}
                         <div className="absolute left-[15%] top-12 size-3 animate-bounce rounded-full bg-primary/30" />
 
                         <div className="absolute left-[40%] top-20 size-2 animate-pulse rounded-full bg-secondary/50" />
@@ -174,10 +173,10 @@ const ProfilePage = () => {
                         </div>
                     </div>
 
-                    {/* Profile content */}
+                    {/* PROFILE CONTENT */}
                     <div className="relative px-5 pb-8 sm:px-9">
 
-                        {/* Avatar and status */}
+                        {/* AVATAR AND STATUS */}
                         <div className="-mt-16 flex flex-wrap items-end justify-between gap-5 sm:-mt-20">
 
                             <div className="relative">
@@ -201,10 +200,7 @@ const ProfilePage = () => {
                                     }`}
                                 >
                                     {isUpdatingProfile ? (
-                                        <Loader2
-                                            size={19}
-                                            className="animate-spin"
-                                        />
+                                        <Loader2 size={19} className="animate-spin" />
                                     ) : (
                                         <Camera size={19} />
                                     )}
@@ -232,7 +228,7 @@ const ProfilePage = () => {
                             </div>
                         </div>
 
-                        {/* Name and email */}
+                        {/* NAME AND EMAIL */}
                         <div className="mt-7">
                             <div className="flex flex-wrap items-center gap-3">
                                 <h2 className="break-words text-2xl font-black tracking-tight sm:text-3xl">
@@ -246,9 +242,7 @@ const ProfilePage = () => {
 
                             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-base-content/50">
                                 <Mail size={16} className="text-primary/70" />
-                                <span className="break-all">
-                                    {authUser.email}
-                                </span>
+                                <span className="break-all">{authUser.email}</span>
                             </div>
 
                             <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-base-content/45">
@@ -286,7 +280,7 @@ const ProfilePage = () => {
 
                             <div className="grid gap-4 sm:grid-cols-2">
 
-                                {/* Name card */}
+                                {/* NAME CARD */}
                                 <div className="group/info relative overflow-hidden rounded-2xl border border-base-300/70 bg-base-200/35 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
                                     <div className="absolute -right-8 -top-8 size-24 rounded-full bg-primary/[0.05] transition-transform duration-500 group-hover/info:scale-150" />
 
@@ -296,10 +290,7 @@ const ProfilePage = () => {
                                                 Full name
                                             </span>
 
-                                            <User
-                                                size={17}
-                                                className="text-primary/60"
-                                            />
+                                            <User size={17} className="text-primary/60" />
                                         </div>
 
                                         <p className="break-words text-base font-bold">
@@ -308,7 +299,7 @@ const ProfilePage = () => {
                                     </div>
                                 </div>
 
-                                {/* Email card */}
+                                {/* EMAIL CARD */}
                                 <div className="group/info relative overflow-hidden rounded-2xl border border-base-300/70 bg-base-200/35 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
                                     <div className="absolute -right-8 -top-8 size-24 rounded-full bg-secondary/[0.06] transition-transform duration-500 group-hover/info:scale-150" />
 
@@ -318,10 +309,7 @@ const ProfilePage = () => {
                                                 Email address
                                             </span>
 
-                                            <Mail
-                                                size={17}
-                                                className="text-primary/60"
-                                            />
+                                            <Mail size={17} className="text-primary/60" />
                                         </div>
 
                                         <p className="break-all text-base font-bold">
@@ -360,7 +348,7 @@ const ProfilePage = () => {
 
                         <div className="grid gap-4 sm:grid-cols-2">
 
-                            {/* Member since */}
+                            {/* MEMBER SINCE */}
                             <div className="flex items-center gap-4 rounded-2xl border border-base-300/60 bg-base-200/30 p-4 transition-colors hover:border-primary/25">
                                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                     <CalendarDays size={20} />
@@ -376,13 +364,10 @@ const ProfilePage = () => {
                                     </p>
                                 </div>
 
-                                <ArrowUpRight
-                                    size={16}
-                                    className="ml-auto shrink-0 text-base-content/25"
-                                />
+                                <ArrowUpRight size={16} className="ml-auto shrink-0 text-base-content/25" />
                             </div>
 
-                            {/* Account status */}
+                            {/* ACCOUNT STATUS */}
                             <div className="flex items-center gap-4 rounded-2xl border border-base-300/60 bg-base-200/30 p-4 transition-colors hover:border-emerald-500/30">
                                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                                     <ShieldCheck size={20} />
@@ -399,10 +384,7 @@ const ProfilePage = () => {
                                     </p>
                                 </div>
 
-                                <CheckCircle2
-                                    size={17}
-                                    className="ml-auto shrink-0 text-emerald-500/60"
-                                />
+                                <CheckCircle2 size={17} className="ml-auto shrink-0 text-emerald-500/60" />
                             </div>
                         </div>
                     </div>
@@ -412,9 +394,11 @@ const ProfilePage = () => {
                 <footer className="flex flex-col items-center justify-center gap-2 pb-4 pt-2 text-center">
                     <div className="flex items-center gap-2 text-primary/60">
                         <Sparkles size={15} />
+
                         <span className="text-[10px] font-bold uppercase tracking-[0.22em]">
                             Your space. Your identity.
                         </span>
+
                         <Sparkles size={15} />
                     </div>
 

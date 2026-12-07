@@ -1,3 +1,4 @@
+
 import {
     useThemeStore,
     ACCENT_COLORS,
@@ -40,16 +41,21 @@ const SettingsPage = () => {
     const currentBackground = backgrounds[theme];
 
     return (
-        <main className="relative min-h-screen overflow-x-hidden bg-base-200/40 px-4 pb-12 pt-24 sm:px-6 lg:px-8">
-            {/* Subtle background decoration */}
-            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <main className="relative isolate h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-base-200/40 px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+
+            {/* SUBTLE BACKGROUND DECORATION */}
+            <div
+                className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+                aria-hidden="true"
+            >
                 <div className="absolute -right-32 top-32 size-80 rounded-full bg-primary/[0.035] blur-3xl" />
                 <div className="absolute -left-32 bottom-10 size-80 rounded-full bg-secondary/[0.035] blur-3xl" />
             </div>
 
-            <div className="relative mx-auto w-full max-w-5xl space-y-8">
+            {/* MAIN CONTENT */}
+            <div className="relative z-10 mx-auto w-full max-w-5xl space-y-8">
 
-                {/* Page heading */}
+                {/* PAGE HEADING */}
                 <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
@@ -81,7 +87,7 @@ const SettingsPage = () => {
                     </div>
                 </section>
 
-                {/* Appearance mode */}
+                {/* APPEARANCE MODE */}
                 <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
                     <div className="mb-6">
                         <div className="flex items-center gap-3">
@@ -187,7 +193,7 @@ const SettingsPage = () => {
                     </div>
                 </section>
 
-                {/* Message accent colors */}
+                {/* MESSAGE ACCENT COLORS */}
                 <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
                     <div className="mb-6 flex items-center gap-3">
                         <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -252,7 +258,7 @@ const SettingsPage = () => {
                     </div>
                 </section>
 
-                {/* Background themes */}
+                {/* BACKGROUND THEMES */}
                 <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
                     <div className="mb-6 flex items-center gap-3">
                         <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -368,7 +374,7 @@ const SettingsPage = () => {
                     </p>
                 </section>
 
-                {/* Live preview */}
+                {/* LIVE PREVIEW */}
                 <section className="overflow-hidden rounded-3xl border border-base-300/70 bg-base-100/75 shadow-sm backdrop-blur-xl">
                     <div className="border-b border-base-300/70 p-5 sm:p-7">
                         <div className="flex items-center gap-3">
@@ -401,7 +407,7 @@ const SettingsPage = () => {
                                 backgroundColor: currentBackground.base200,
                             }}
                         >
-                            {/* Preview header */}
+                            {/* PREVIEW HEADER */}
                             <div
                                 className="flex items-center gap-3 border-b p-4"
                                 style={{
@@ -434,7 +440,7 @@ const SettingsPage = () => {
                                 </span>
                             </div>
 
-                            {/* Preview messages */}
+                            {/* PREVIEW MESSAGES */}
                             <div className="min-h-60 space-y-5 p-4 sm:p-6">
                                 <p className="text-center text-[10px] font-semibold uppercase tracking-widest opacity-40">
                                     Today
@@ -484,7 +490,7 @@ const SettingsPage = () => {
                                 ))}
                             </div>
 
-                            {/* Preview composer */}
+                            {/* PREVIEW COMPOSER */}
                             <div
                                 className="flex items-center gap-3 border-t p-3 sm:p-4"
                                 style={{
@@ -512,7 +518,7 @@ const SettingsPage = () => {
                     </div>
                 </section>
 
-                {/* Footer */}
+                {/* FOOTER */}
                 <div className="flex items-center justify-center gap-2 pb-2 text-center text-xs text-base-content/40">
                     <Sparkles size={14} />
                     Your Chatty experience, your way.

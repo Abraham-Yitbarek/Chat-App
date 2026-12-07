@@ -29,67 +29,67 @@ const App = () => {
 
     if (isCheckingAuth) {
         return (
-            <div className="flex items-center justify-center h-screen">
+            <div className="flex h-dvh w-full items-center justify-center overflow-hidden">
                 <Loader className="size-10 animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen">
-            <Navbar />
+        <div className="flex h-dvh w-full flex-col overflow-hidden">
+            <div className="z-50 shrink-0">
+                <Navbar />
+            </div>
 
-            <Routes>
-                {/* Home */}
-                <Route
-                    path="/"
-                    element={
-                        authUser
-                            ? <HomePage />
-                            : <Navigate to="/login" replace />
-                    }
-                />
+            <div className="min-h-0 flex-1 overflow-hidden">
+                <Routes>
+                    <Route
+                        path="/"
+                        element={
+                            authUser
+                                ? <HomePage />
+                                : <Navigate to="/login" replace />
+                        }
+                    />
 
-                {/* Authentication */}
-                <Route
-                    path="/signup"
-                    element={
-                        !authUser
-                            ? <SignUpPage />
-                            : <Navigate to="/" replace />
-                    }
-                />
+                    <Route
+                        path="/signup"
+                        element={
+                            !authUser
+                                ? <SignUpPage />
+                                : <Navigate to="/" replace />
+                        }
+                    />
 
-                <Route
-                    path="/login"
-                    element={
-                        !authUser
-                            ? <LoginPage />
-                            : <Navigate to="/" replace />
-                    }
-                />
+                    <Route
+                        path="/login"
+                        element={
+                            !authUser
+                                ? <LoginPage />
+                                : <Navigate to="/" replace />
+                        }
+                    />
 
-                {/* Application pages */}
-                <Route
-                    path="/settings"
-                    element={<SettingsPage />}
-                />
+                    <Route
+                        path="/settings"
+                        element={<SettingsPage />}
+                    />
 
-                <Route
-                    path="/profile"
-                    element={
-                        authUser
-                            ? <ProfilePage />
-                            : <Navigate to="/login" replace />
-                    }
-                />
+                    <Route
+                        path="/profile"
+                        element={
+                            authUser
+                                ? <ProfilePage />
+                                : <Navigate to="/login" replace />
+                        }
+                    />
 
-                {/* Unknown routes */}
-                <Route
-                    path="*"
-                    element={<Navigate to="/" replace />}
-                />
-            </Routes>
+                    <Route
+                        path="*"
+                        element={<Navigate to="/" replace />}
+                    />
+                </Routes>
+            </div>
 
             <Toaster position="top-right" />
         </div>
