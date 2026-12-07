@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     MessageCircle,
@@ -34,6 +34,9 @@ const Sidebar = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [activeTab, setActiveTab] = useState("chats");
 
+    // Prevent multiple requests from rapid repeated clicks.
+    const openingUserRef = useRef(false);
+
     const getConversationInfo = (conversation) => {
         if (conversation.type === "group") {
             return {
@@ -55,30 +58,51 @@ const Sidebar = () => {
     };
 
     const handleUserClick = async (user) => {
-        if (openingUserId) return;
+        if (!user?._id || openingUserRef.current) return;
 
+        // Find an existing direct conversation with this user.
         const existingConversation = conversations.find(
             (conversation) =>
                 conversation.type === "direct" &&
                 conversation.participants?.some(
-                    (participant) => participant._id === user._id
+                    (participant) =>
+                        String(participant._id) === String(user._id)
                 )
         );
 
+        // Reuse an existing conversation instead of creating another.
         if (existingConversation) {
             setSelectedConversation(existingConversation);
             setActiveTab("chats");
             return;
         }
 
+        openingUserRef.current = true;
         setOpeningUserId(user._id);
 
         try {
             await createDirectConversation(user._id);
             setActiveTab("chats");
+        } catch (error) {
+            console.error("Failed to open conversation:", error);
         } finally {
+            openingUserRef.current = false;
             setOpeningUserId(null);
         }
+    };
+
+    const handleConversationClick = (conversation) => {
+        if (!conversation?._id) return;
+
+        // Ignore repeated clicks on the already selected conversation.
+        if (
+            String(selectedConversation?._id) ===
+            String(conversation._id)
+        ) {
+            return;
+        }
+
+        setSelectedConversation(conversation);
     };
 
     const filteredConversations = conversations.filter((conversation) => {
@@ -122,20 +146,18 @@ const Sidebar = () => {
             {/* Header */}
             <div className="px-5 pb-4 pt-6">
                 <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                                <MessageCircle size={21} />
-                            </div>
+                    <div className="flex items-center gap-2">
+                        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                            <MessageCircle size={21} />
+                        </div>
 
-                            <div>
-                                <h2 className="text-xl font-bold tracking-tight">
-                                    Chatty
-                                </h2>
-                                <p className="text-xs text-base-content/50">
-                                    Your conversations
-                                </p>
-                            </div>
+                        <div>
+                            <h2 className="text-xl font-bold tracking-tight">
+                                Chatty
+                            </h2>
+                            <p className="text-xs text-base-content/50">
+                                Your conversations
+                            </p>
                         </div>
                     </div>
 
@@ -148,13 +170,18 @@ const Sidebar = () => {
                 </div>
 
                 {/* Search */}
-                <div className="flex items-center gap-2 rounded-xl border border-base-300/70 bg-base-200/70 px-3 transition-all focus-within:border-primary/50 focus-within:bg-base-100">
-                    <Search size={17} className="shrink-0 text-base-content/40" />
+                <div className="flex items-center gap-2 rounded-xl border border-base-300/70 bg-base-200/70 px-3 transition-all focus-within:border-primary/50 focus-within:bg-base-100 focus-within:shadow-sm">
+                    <Search
+                        size={17}
+                        className="shrink-0 text-base-content/40"
+                    />
 
                     <input
                         type="text"
                         value={searchQuery}
-                        onChange={(event) => setSearchQuery(event.target.value)}
+                        onChange={(event) =>
+                            setSearchQuery(event.target.value)
+                        }
                         placeholder="Search conversations..."
                         aria-label="Search conversations and contacts"
                         className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-base-content/40"
@@ -207,7 +234,10 @@ const Sidebar = () => {
                 {/* Online filter */}
                 <label className="mt-4 flex cursor-pointer items-center justify-between">
                     <span className="flex items-center gap-2 text-xs font-medium text-base-content/55">
-                        <Circle size={9} className="fill-green-500 text-green-500" />
+                        <Circle
+                            size={9}
+                            className="fill-green-500 text-green-500"
+                        />
                         Show online only
                     </span>
 
@@ -235,8 +265,10 @@ const Sidebar = () => {
 
                         {filteredConversations.map((conversation) => {
                             const info = getConversationInfo(conversation);
+
                             const isSelected =
-                                selectedConversation?._id === conversation._id;
+                                String(selectedConversation?._id) ===
+                                String(conversation._id);
 
                             return (
                                 <button
@@ -245,7 +277,7 @@ const Sidebar = () => {
                                     aria-label={`Open conversation with ${info.name}`}
                                     aria-pressed={isSelected}
                                     onClick={() =>
-                                        setSelectedConversation(conversation)
+                                        handleConversationClick(conversation)
                                     }
                                     className={`group mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all duration-200 ${
                                         isSelected
@@ -272,15 +304,15 @@ const Sidebar = () => {
                                     </div>
 
                                     <div className="min-w-0 flex-1">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className={`truncate text-sm font-semibold ${
+                                        <p
+                                            className={`truncate text-sm font-semibold ${
                                                 isSelected
                                                     ? "text-primary"
                                                     : "text-base-content"
-                                            }`}>
-                                                {info.name}
-                                            </p>
-                                        </div>
+                                            }`}
+                                        >
+                                            {info.name}
+                                        </p>
 
                                         <p className="mt-1 truncate text-xs text-base-content/45">
                                             {conversation.type === "group"
@@ -291,11 +323,13 @@ const Sidebar = () => {
                                         </p>
                                     </div>
 
-                                    <span className={`size-1.5 shrink-0 rounded-full transition-colors ${
-                                        isSelected
-                                            ? "bg-primary"
-                                            : "bg-transparent group-hover:bg-base-content/20"
-                                    }`} />
+                                    <span
+                                        className={`size-1.5 shrink-0 rounded-full transition-colors ${
+                                            isSelected
+                                                ? "bg-primary"
+                                                : "bg-transparent group-hover:bg-base-content/20"
+                                        }`}
+                                    />
                                 </button>
                             );
                         })}
@@ -337,7 +371,7 @@ const Sidebar = () => {
                                 disabled={openingUserId !== null}
                                 aria-label={`Start conversation with ${user.fullName}`}
                                 onClick={() => handleUserClick(user)}
-                                className="mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:bg-base-200 disabled:opacity-60"
+                                className="mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:bg-base-200 disabled:cursor-wait disabled:opacity-60"
                             >
                                 <div className="relative shrink-0">
                                     <img
@@ -359,7 +393,10 @@ const Sidebar = () => {
                                     <p className="mt-1 text-xs text-base-content/45">
                                         {openingUserId === user._id ? (
                                             <span className="flex items-center gap-1">
-                                                <Loader2 size={12} className="animate-spin" />
+                                                <Loader2
+                                                    size={12}
+                                                    className="animate-spin"
+                                                />
                                                 Opening conversation...
                                             </span>
                                         ) : onlineUsers.includes(user._id) ? (
