@@ -28,19 +28,25 @@ const HomePage = () => {
     }, [authUser?._id, getConversations, getUsers]);
 
     return (
-        <main className="min-h-screen bg-base-200">
-            <div className="flex items-center justify-center pt-20 px-4 pb-4">
-                <div className="bg-base-100 rounded-lg shadow-cl w-full max-w-6xl h-[calc(100vh-6rem)] min-h-[400px]">
-                    <div className="flex h-full min-h-0 rounded-lg overflow-hidden">
+        <main className="h-dvh w-full overflow-hidden bg-base-200">
+            <div className="h-full w-full px-3 pb-3 pt-[76px] sm:px-5 sm:pb-5 sm:pt-[88px] lg:px-7 lg:pb-6">
+                <div className="relative flex h-full min-h-0 w-full overflow-hidden rounded-2xl border border-base-300/60 bg-base-100 shadow-xl">
+                    {/* Subtle background decoration */}
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <div className="absolute -left-32 -top-32 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
+                        <div className="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-secondary/5 blur-3xl" />
+                    </div>
+
+                    <div className="relative z-10 flex h-full min-h-0 w-full overflow-hidden">
                         <Sidebar />
 
-                        <div className="flex flex-1 min-w-0 min-h-0">
+                        <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
                             {selectedConversation ? (
                                 <ChatContainer />
                             ) : (
                                 <NoChatSelected />
                             )}
-                        </div>
+                        </section>
                     </div>
                 </div>
             </div>

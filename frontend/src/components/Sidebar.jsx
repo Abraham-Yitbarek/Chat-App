@@ -1,11 +1,19 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+    MessageCircle,
+    UserPlus,
+    Loader2,
+    Search,
+    Users,
+    Circle,
+} from "lucide-react";
+
 import { useChatStore } from "../store/useChatStore.js";
 import { useSocketStore } from "../store/useSocketStore.js";
 import { useAuthStore } from "../store/useAuthStore.js";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton.jsx";
-import { MessageCircle, UserPlus, Loader2 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 const Sidebar = () => {
     const {
@@ -23,6 +31,8 @@ const Sidebar = () => {
 
     const [showOnlineOnly, setShowOnlineOnly] = useState(false);
     const [openingUserId, setOpeningUserId] = useState(null);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [activeTab, setActiveTab] = useState("chats");
 
     const getConversationInfo = (conversation) => {
         if (conversation.type === "group") {
@@ -57,6 +67,7 @@ const Sidebar = () => {
 
         if (existingConversation) {
             setSelectedConversation(existingConversation);
+            setActiveTab("chats");
             return;
         }
 
@@ -64,217 +75,356 @@ const Sidebar = () => {
 
         try {
             await createDirectConversation(user._id);
+            setActiveTab("chats");
         } finally {
             setOpeningUserId(null);
         }
     };
 
-    const filteredConversations = showOnlineOnly
-        ? conversations.filter((conversation) => {
-            if (conversation.type === "group") {
-                return conversation.participants?.some(
+    const filteredConversations = conversations.filter((conversation) => {
+        const info = getConversationInfo(conversation);
+
+        const matchesSearch = info.name
+            ?.toLowerCase()
+            .includes(searchQuery.toLowerCase());
+
+        const matchesOnline =
+            !showOnlineOnly ||
+            (conversation.type === "group"
+                ? conversation.participants?.some(
                     (participant) =>
                         participant._id !== authUser?._id &&
                         onlineUsers.includes(participant._id)
-                );
-            }
+                )
+                : info.isOnline);
 
-            return getConversationInfo(conversation).isOnline;
-        })
-        : conversations;
+        return matchesSearch && matchesOnline;
+    });
 
-    const filteredUsers = showOnlineOnly
-        ? users.filter((user) => onlineUsers.includes(user._id))
-        : users;
+    const filteredUsers = users.filter((user) => {
+        const matchesSearch = user.fullName
+            ?.toLowerCase()
+            .includes(searchQuery.toLowerCase());
+
+        const matchesOnline =
+            !showOnlineOnly || onlineUsers.includes(user._id);
+
+        return matchesSearch && matchesOnline;
+    });
 
     const isLoading = isUserLoading || isConversationLoading;
 
     if (isLoading) return <SidebarSkeleton />;
 
     return (
-        <aside className="h-full w-20 lg:w-72 border-r border-base-300 flex flex-col transition-all duration-200">
-            {/* Sidebar header */}
-            <div className="border-b border-base-300 w-full p-5">
-                <div className="flex items-center gap-2">
-                    <MessageCircle className="size-6" />
+        <aside className="flex h-full w-full shrink-0 flex-col border-r border-base-300/70 bg-base-100 sm:w-80 lg:w-[340px]">
 
-                    <span className="font-medium hidden lg:block">
-                        Conversations
-                    </span>
-                </div>
+            {/* Header */}
+            <div className="px-5 pb-4 pt-6">
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                                <MessageCircle size={21} />
+                            </div>
 
-                <div className="mt-3 hidden lg:flex items-center gap-2">
-                    <label className="cursor-pointer flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={showOnlineOnly}
-                            onChange={(event) =>
-                                setShowOnlineOnly(event.target.checked)
-                            }
-                            className="checkbox checkbox-sm"
-                        />
+                            <div>
+                                <h2 className="text-xl font-bold tracking-tight">
+                                    Chatty
+                                </h2>
+                                <p className="text-xs text-base-content/50">
+                                    Your conversations
+                                </p>
+                            </div>
+                        </div>
+                    </div>
 
-                        <span className="text-sm">
-                            Show online only
+                    <div className="flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1.5">
+                        <span className="size-2 rounded-full bg-green-500" />
+                        <span className="text-xs font-medium text-base-content/60">
+                            {onlineUsers.length} online
                         </span>
-                    </label>
-
-                    <span className="text-xs text-zinc-400">
-                        ({onlineUsers.length} online)
-                    </span>
-                </div>
-            </div>
-
-            {/* Conversations and contacts */}
-            <div className="overflow-y-auto w-full p-3 flex-1">
-                <div className="hidden lg:block text-xs uppercase text-zinc-400 font-medium mb-2 px-2">
-                    Your conversations
+                    </div>
                 </div>
 
-                {filteredConversations.map((conversation) => {
-                    const info = getConversationInfo(conversation);
+                {/* Search */}
+                <div className="flex items-center gap-2 rounded-xl border border-base-300/70 bg-base-200/70 px-3 transition-all focus-within:border-primary/50 focus-within:bg-base-100">
+                    <Search size={17} className="shrink-0 text-base-content/40" />
 
-                    return (
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        placeholder="Search conversations..."
+                        aria-label="Search conversations and contacts"
+                        className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-base-content/40"
+                    />
+
+                    {searchQuery && (
                         <button
-                            key={conversation._id}
                             type="button"
-                            aria-label={`Open conversation with ${info.name}`}
-                            aria-pressed={
-                                selectedConversation?._id === conversation._id
-                            }
-                            onClick={() =>
-                                setSelectedConversation(conversation)
-                            }
-                            className={`
-                                w-full p-3 flex items-center gap-3
-                                hover:bg-base-300 transition-colors rounded-lg
-                                ${
-                                    selectedConversation?._id === conversation._id
-                                        ? "bg-base-300 ring-1 ring-base-300"
-                                        : ""
-                                }
-                            `}
+                            onClick={() => setSearchQuery("")}
+                            className="text-xs text-base-content/50 hover:text-base-content"
+                            aria-label="Clear search"
                         >
-                            <div className="relative mx-auto lg:mx-0 shrink-0">
-                                <img
-                                    src={info.image}
-                                    alt={info.name}
-                                    className="size-12 object-cover rounded-full"
-                                />
-
-                                {info.isOnline && (
-                                    <span className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full ring-2 ring-base-100" />
-                                )}
-                            </div>
-
-                            <div className="hidden lg:block text-left min-w-0 flex-1">
-                                <div className="font-medium truncate">
-                                    {info.name}
-                                </div>
-
-                                <div className="text-sm text-zinc-400">
-                                    {conversation.type === "group"
-                                        ? `${conversation.participants?.length || 0} members`
-                                        : info.isOnline
-                                            ? "Online"
-                                            : "Offline"}
-                                </div>
-                            </div>
+                            Clear
                         </button>
-                    );
-                })}
-
-                {filteredConversations.length === 0 && (
-                    <div className="text-center text-zinc-400 text-sm py-4">
-                        {showOnlineOnly
-                            ? "No online conversations"
-                            : "No conversations yet"}
-                    </div>
-                )}
-
-                {/* Contacts */}
-                <div className="hidden lg:flex items-center gap-2 text-xs uppercase text-zinc-400 font-medium mt-6 mb-2 px-2">
-                    <UserPlus className="size-4" />
-                    Start a conversation
+                    )}
                 </div>
 
-                {filteredUsers.map((user) => (
+                {/* Tabs */}
+                <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-base-200 p-1">
                     <button
-                        key={user._id}
                         type="button"
-                        disabled={openingUserId !== null}
-                        aria-label={`Start conversation with ${user.fullName}`}
-                        onClick={() => handleUserClick(user)}
-                        className="w-full p-3 flex items-center gap-3 hover:bg-base-300 transition-colors rounded-lg disabled:opacity-60"
+                        onClick={() => setActiveTab("chats")}
+                        className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
+                            activeTab === "chats"
+                                ? "bg-base-100 text-primary shadow-sm"
+                                : "text-base-content/50 hover:text-base-content"
+                        }`}
                     >
-                        <div className="relative mx-auto lg:mx-0 shrink-0">
-                            <img
-                                src={user.profilePic || "/avatar.png"}
-                                alt={user.fullName}
-                                className="size-12 object-cover rounded-full"
-                            />
-
-                            {onlineUsers.includes(user._id) && (
-                                <span className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full ring-2 ring-base-100" />
-                            )}
-                        </div>
-
-                        <div className="hidden lg:block text-left min-w-0 flex-1">
-                            <div className="font-medium truncate">
-                                {user.fullName}
-                            </div>
-
-                            <div className="text-sm text-zinc-400">
-                                {openingUserId === user._id ? (
-                                    <span className="flex items-center gap-1">
-                                        <Loader2 className="size-3 animate-spin" />
-                                        Opening...
-                                    </span>
-                                ) : onlineUsers.includes(user._id) ? (
-                                    "Online"
-                                ) : (
-                                    "Offline"
-                                )}
-                            </div>
-                        </div>
+                        <MessageCircle size={16} />
+                        Chats
+                        <span className="text-xs opacity-60">
+                            {conversations.length}
+                        </span>
                     </button>
-                ))}
 
-                {filteredUsers.length === 0 && (
-                    <div className="hidden lg:block text-center text-zinc-400 text-sm py-3">
-                        {showOnlineOnly
-                            ? "No online contacts"
-                            : "No contacts found"}
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab("contacts")}
+                        className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
+                            activeTab === "contacts"
+                                ? "bg-base-100 text-primary shadow-sm"
+                                : "text-base-content/50 hover:text-base-content"
+                        }`}
+                    >
+                        <Users size={16} />
+                        Contacts
+                    </button>
+                </div>
+
+                {/* Online filter */}
+                <label className="mt-4 flex cursor-pointer items-center justify-between">
+                    <span className="flex items-center gap-2 text-xs font-medium text-base-content/55">
+                        <Circle size={9} className="fill-green-500 text-green-500" />
+                        Show online only
+                    </span>
+
+                    <input
+                        type="checkbox"
+                        checked={showOnlineOnly}
+                        onChange={(event) =>
+                            setShowOnlineOnly(event.target.checked)
+                        }
+                        className="toggle toggle-sm toggle-success"
+                    />
+                </label>
+            </div>
+
+            {/* List */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+
+                {activeTab === "chats" && (
+                    <>
+                        <div className="mb-2 flex items-center justify-between px-2 py-2">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-base-content/40">
+                                Recent conversations
+                            </h3>
+                        </div>
+
+                        {filteredConversations.map((conversation) => {
+                            const info = getConversationInfo(conversation);
+                            const isSelected =
+                                selectedConversation?._id === conversation._id;
+
+                            return (
+                                <button
+                                    key={conversation._id}
+                                    type="button"
+                                    aria-label={`Open conversation with ${info.name}`}
+                                    aria-pressed={isSelected}
+                                    onClick={() =>
+                                        setSelectedConversation(conversation)
+                                    }
+                                    className={`group mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all duration-200 ${
+                                        isSelected
+                                            ? "bg-primary/10 ring-1 ring-primary/15"
+                                            : "hover:bg-base-200"
+                                    }`}
+                                >
+                                    <div className="relative shrink-0">
+                                        <img
+                                            src={info.image}
+                                            alt={info.name}
+                                            className="size-12 rounded-full border border-base-300/50 object-cover"
+                                        />
+
+                                        {info.isOnline && (
+                                            <span className="absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-base-100 bg-green-500" />
+                                        )}
+
+                                        {conversation.type === "group" && (
+                                            <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full border-2 border-base-100 bg-primary text-primary-content">
+                                                <Users size={10} />
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className={`truncate text-sm font-semibold ${
+                                                isSelected
+                                                    ? "text-primary"
+                                                    : "text-base-content"
+                                            }`}>
+                                                {info.name}
+                                            </p>
+                                        </div>
+
+                                        <p className="mt-1 truncate text-xs text-base-content/45">
+                                            {conversation.type === "group"
+                                                ? `${conversation.participants?.length || 0} members`
+                                                : info.isOnline
+                                                    ? "Online now"
+                                                    : "Offline"}
+                                        </p>
+                                    </div>
+
+                                    <span className={`size-1.5 shrink-0 rounded-full transition-colors ${
+                                        isSelected
+                                            ? "bg-primary"
+                                            : "bg-transparent group-hover:bg-base-content/20"
+                                    }`} />
+                                </button>
+                            );
+                        })}
+
+                        {filteredConversations.length === 0 && (
+                            <div className="px-4 py-12 text-center">
+                                <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-base-200 text-base-content/35">
+                                    <MessageCircle size={24} />
+                                </div>
+
+                                <p className="text-sm font-semibold">
+                                    No conversations found
+                                </p>
+
+                                <p className="mt-1 text-xs text-base-content/45">
+                                    Try another search or start a new chat.
+                                </p>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {activeTab === "contacts" && (
+                    <>
+                        <div className="mb-2 flex items-center justify-between px-2 py-2">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-base-content/40">
+                                People
+                            </h3>
+
+                            <span className="text-xs text-base-content/40">
+                                {filteredUsers.length} contacts
+                            </span>
+                        </div>
+
+                        {filteredUsers.map((user) => (
+                            <button
+                                key={user._id}
+                                type="button"
+                                disabled={openingUserId !== null}
+                                aria-label={`Start conversation with ${user.fullName}`}
+                                onClick={() => handleUserClick(user)}
+                                className="mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:bg-base-200 disabled:opacity-60"
+                            >
+                                <div className="relative shrink-0">
+                                    <img
+                                        src={user.profilePic || "/avatar.png"}
+                                        alt={user.fullName}
+                                        className="size-12 rounded-full border border-base-300/50 object-cover"
+                                    />
+
+                                    {onlineUsers.includes(user._id) && (
+                                        <span className="absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-base-100 bg-green-500" />
+                                    )}
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold">
+                                        {user.fullName}
+                                    </p>
+
+                                    <p className="mt-1 text-xs text-base-content/45">
+                                        {openingUserId === user._id ? (
+                                            <span className="flex items-center gap-1">
+                                                <Loader2 size={12} className="animate-spin" />
+                                                Opening conversation...
+                                            </span>
+                                        ) : onlineUsers.includes(user._id) ? (
+                                            "Online now"
+                                        ) : (
+                                            "Offline"
+                                        )}
+                                    </p>
+                                </div>
+
+                                <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    <UserPlus size={15} />
+                                </span>
+                            </button>
+                        ))}
+
+                        {filteredUsers.length === 0 && (
+                            <div className="px-4 py-12 text-center">
+                                <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-base-200 text-base-content/35">
+                                    <Users size={24} />
+                                </div>
+
+                                <p className="text-sm font-semibold">
+                                    No contacts found
+                                </p>
+
+                                <p className="mt-1 text-xs text-base-content/45">
+                                    Try changing your search or filter.
+                                </p>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
 
-            {/* Current user profile */}
+            {/* Profile footer */}
             {authUser && (
-                <div className="border-t border-base-300 p-3 mt-auto">
+                <div className="border-t border-base-300/70 p-4">
                     <Link
                         to="/profile"
-                        className="flex items-center gap-3 hover:bg-base-300 rounded-lg p-2 transition-colors"
+                        className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-base-200"
                     >
-                        <div className="relative mx-auto lg:mx-0">
+                        <div className="relative shrink-0">
                             <img
                                 src={authUser.profilePic || "/avatar.png"}
                                 alt={authUser.fullName}
-                                className="size-8 rounded-full object-cover"
+                                className="size-10 rounded-full border border-base-300 object-cover"
                             />
 
-                            <span className="absolute bottom-0 right-0 size-2.5 bg-green-500 rounded-full ring-2 ring-base-100" />
+                            <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-base-100 bg-green-500" />
                         </div>
 
-                        <div className="hidden lg:block text-left min-w-0">
-                            <div className="font-medium truncate text-sm">
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">
                                 {authUser.fullName}
-                            </div>
+                            </p>
 
-                            <div className="text-xs text-green-500">
-                                Online
-                            </div>
+                            <p className="text-xs text-base-content/45">
+                                My account
+                            </p>
                         </div>
+
+                        <span className="text-xs font-medium text-primary">
+                            Profile
+                        </span>
                     </Link>
                 </div>
             )}

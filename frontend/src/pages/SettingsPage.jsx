@@ -1,4 +1,3 @@
-
 import {
     useThemeStore,
     ACCENT_COLORS,
@@ -13,6 +12,8 @@ import {
     Palette,
     MessageCircle,
     Monitor,
+    Sparkles,
+    Paintbrush,
 } from "lucide-react";
 
 const PREVIEW_MESSAGES = [
@@ -39,50 +40,78 @@ const SettingsPage = () => {
     const currentBackground = backgrounds[theme];
 
     return (
-        <main className="min-h-screen container mx-auto px-4 pt-24 pb-10 max-w-5xl">
-            <div className="space-y-8">
+        <main className="relative min-h-screen overflow-x-hidden bg-base-200/40 px-4 pb-12 pt-24 sm:px-6 lg:px-8">
+            {/* Subtle background decoration */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                <div className="absolute -right-32 top-32 size-80 rounded-full bg-primary/[0.035] blur-3xl" />
+                <div className="absolute -left-32 bottom-10 size-80 rounded-full bg-secondary/[0.035] blur-3xl" />
+            </div>
+
+            <div className="relative mx-auto w-full max-w-5xl space-y-8">
 
                 {/* Page heading */}
-                <section>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="size-11 rounded-xl bg-primary/10 flex items-center justify-center">
-                            <Palette className="size-6 text-primary" />
+                <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                            <Sparkles size={15} />
+                            Make it yours
                         </div>
 
-                        <h1 className="text-2xl font-bold">
-                            Appearance Settings
+                        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                            Appearance settings
                         </h1>
-                    </div>
 
-                    <p className="text-base-content/60">
-                        Personalize Chatty with your favorite background
-                        themes and message colors.
-                    </p>
-                </section>
-
-                {/* Appearance mode */}
-                <section className="space-y-4">
-                    <div>
-                        <h2 className="text-lg font-semibold">
-                            Appearance mode
-                        </h2>
-
-                        <p className="text-sm text-base-content/60">
-                            Switch between bright and dark versions of
-                            your selected background.
+                        <p className="mt-2 max-w-xl text-sm leading-6 text-base-content/55 sm:text-base">
+                            Customize your Chatty experience with colors,
+                            backgrounds, and a look that feels right for you.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 max-w-lg">
+                    <div className="flex w-fit items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/70 px-4 py-3 shadow-sm">
+                        <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Paintbrush size={18} />
+                        </div>
+
+                        <div>
+                            <p className="text-xs font-bold">Your appearance</p>
+                            <p className="text-[11px] capitalize text-base-content/45">
+                                {theme} · {backgroundStyle}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Appearance mode */}
+                <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
+                    <div className="mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <Monitor size={20} />
+                            </div>
+
+                            <div>
+                                <h2 className="text-lg font-bold">
+                                    Appearance mode
+                                </h2>
+                                <p className="text-xs text-base-content/50 sm:text-sm">
+                                    Choose between light and dark mode.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {[
                             {
                                 value: "light",
                                 label: "Light mode",
+                                description: "A clean and comfortable appearance",
                                 icon: Sun,
                             },
                             {
                                 value: "dark",
                                 label: "Dark mode",
+                                description: "A softer look for low-light environments",
                                 icon: Moon,
                             },
                         ].map((option) => {
@@ -96,54 +125,86 @@ const SettingsPage = () => {
                                     type="button"
                                     onClick={() => setTheme(option.value)}
                                     aria-pressed={selected}
-                                    className={`relative rounded-xl border-2 p-3 text-left transition-all ${
+                                    className={`group relative rounded-2xl border-2 p-3 text-left transition-all duration-300 hover:-translate-y-1 ${
                                         selected
-                                            ? "border-primary bg-primary/5"
-                                            : "border-base-300 hover:border-primary/50"
+                                            ? "border-primary bg-primary/[0.045] shadow-lg shadow-primary/5"
+                                            : "border-base-300/70 hover:border-primary/40"
                                     }`}
                                 >
                                     <div
-                                        className="h-24 rounded-lg flex items-center justify-center mb-3 border"
+                                        className="relative mb-4 flex h-32 items-center justify-center overflow-hidden rounded-xl border"
                                         style={{
                                             backgroundColor: modeColors.base200,
                                             color: modeColors.content,
                                             borderColor: modeColors.base300,
                                         }}
                                     >
-                                        <Icon size={32} />
+                                        <div
+                                            className="absolute inset-x-4 top-4 h-5 rounded-lg opacity-70"
+                                            style={{
+                                                backgroundColor: modeColors.base100,
+                                            }}
+                                        />
+
+                                        <div
+                                            className="absolute bottom-4 left-4 h-10 w-20 rounded-xl opacity-80"
+                                            style={{
+                                                backgroundColor: modeColors.base100,
+                                            }}
+                                        />
+
+                                        <div
+                                            className="absolute bottom-4 right-4 h-7 w-24 rounded-xl"
+                                            style={{
+                                                backgroundColor: accent,
+                                            }}
+                                        />
+
+                                        <div className="relative z-10 flex size-12 items-center justify-center rounded-2xl border border-current/10 bg-base-100/40 backdrop-blur-md">
+                                            <Icon size={25} />
+                                        </div>
                                     </div>
 
-                                    <span className="font-medium text-sm">
-                                        {option.label}
-                                    </span>
+                                    <div className="flex items-center justify-between gap-2 px-1 pb-1">
+                                        <div>
+                                            <p className="text-sm font-bold">
+                                                {option.label}
+                                            </p>
+                                            <p className="mt-1 text-xs text-base-content/45">
+                                                {option.description}
+                                            </p>
+                                        </div>
 
-                                    {selected && (
-                                        <span className="absolute top-5 right-5 size-6 rounded-full bg-primary text-primary-content flex items-center justify-center">
-                                            <Check size={14} />
-                                        </span>
-                                    )}
+                                        {selected && (
+                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content">
+                                                <Check size={15} />
+                                            </span>
+                                        )}
+                                    </div>
                                 </button>
                             );
                         })}
                     </div>
                 </section>
 
-                <div className="border-t border-base-300" />
+                {/* Message accent colors */}
+                <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
+                    <div className="mb-6 flex items-center gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Palette size={20} />
+                        </div>
 
-                {/* Message colors */}
-                <section className="space-y-4">
-                    <div>
-                        <h2 className="text-lg font-semibold">
-                            Message bubble color
-                        </h2>
-
-                        <p className="text-sm text-base-content/60">
-                            Choose a separate color for your outgoing
-                            messages and primary buttons.
-                        </p>
+                        <div>
+                            <h2 className="text-lg font-bold">
+                                Message bubble color
+                            </h2>
+                            <p className="text-xs text-base-content/50 sm:text-sm">
+                                Choose the color of your outgoing messages and buttons.
+                            </p>
+                        </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-wrap gap-3 sm:gap-4">
                         {Object.entries(ACCENT_COLORS).map(([name, color]) => {
                             const selected = accentColor === name;
 
@@ -154,42 +215,61 @@ const SettingsPage = () => {
                                     onClick={() => setAccentColor(name)}
                                     aria-label={`${name} message color`}
                                     aria-pressed={selected}
-                                    className={`size-12 rounded-full flex items-center justify-center transition-transform hover:scale-110 ${
+                                    title={name}
+                                    className={`group flex size-12 items-center justify-center rounded-2xl border-2 transition-all duration-200 hover:-translate-y-1 hover:scale-105 sm:size-14 ${
                                         selected
-                                            ? "ring-2 ring-offset-2 ring-primary"
-                                            : ""
+                                            ? "border-base-content/50 shadow-lg"
+                                            : "border-transparent"
                                     }`}
-                                    style={{ backgroundColor: color }}
+                                    style={{
+                                        backgroundColor: color,
+                                    }}
                                 >
                                     {selected && (
-                                        <Check className="size-5 text-white" />
+                                        <Check
+                                            size={21}
+                                            className="text-white drop-shadow"
+                                            strokeWidth={3}
+                                        />
                                     )}
                                 </button>
                             );
                         })}
                     </div>
 
-                    <p className="text-sm text-base-content/60 capitalize">
-                        Selected message color: {accentColor}
-                    </p>
-                </section>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <div
+                            className="h-7 w-12 rounded-lg shadow-sm"
+                            style={{ backgroundColor: accent }}
+                        />
 
-                <div className="border-t border-base-300" />
-
-                {/* Background theme options */}
-                <section className="space-y-4">
-                    <div>
-                        <h2 className="text-lg font-semibold">
-                            Background color themes
-                        </h2>
-
-                        <p className="text-sm text-base-content/60">
-                            Choose a color combination. Each theme has
-                            its own bright and dark background.
+                        <p className="text-sm text-base-content/55">
+                            Selected color:
+                            <span className="ml-1 font-bold capitalize text-base-content">
+                                {accentColor}
+                            </span>
                         </p>
                     </div>
+                </section>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {/* Background themes */}
+                <section className="rounded-3xl border border-base-300/70 bg-base-100/75 p-5 shadow-sm backdrop-blur-xl sm:p-7">
+                    <div className="mb-6 flex items-center gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Paintbrush size={20} />
+                        </div>
+
+                        <div>
+                            <h2 className="text-lg font-bold">
+                                Background themes
+                            </h2>
+                            <p className="text-xs text-base-content/50 sm:text-sm">
+                                Select a color palette for your entire chat experience.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {Object.entries(BACKGROUND_STYLES).map(
                             ([name, style]) => {
                                 const selected = backgroundStyle === name;
@@ -200,181 +280,243 @@ const SettingsPage = () => {
                                         type="button"
                                         onClick={() => setBackgroundStyle(name)}
                                         aria-pressed={selected}
-                                        className={`relative rounded-xl border-2 p-3 text-left transition-all hover:-translate-y-1 ${
+                                        className={`group relative overflow-hidden rounded-2xl border-2 p-3 text-left transition-all duration-300 hover:-translate-y-1 ${
                                             selected
-                                                ? "border-primary bg-primary/5 shadow-md"
-                                                : "border-base-300 hover:border-primary/50"
+                                                ? "border-primary bg-primary/[0.04] shadow-lg shadow-primary/5"
+                                                : "border-base-300/70 hover:border-primary/40"
                                         }`}
                                     >
-                                        {/* Bright and dark previews */}
-                                        <div className="grid grid-cols-2 gap-2 mb-3">
-                                            <div
-                                                className="h-20 rounded-lg flex flex-col justify-end p-2 border"
-                                                style={{
-                                                    backgroundColor: style.light.base200,
-                                                    color: style.light.content,
-                                                    borderColor: style.light.base300,
-                                                }}
-                                            >
-                                                <Sun size={17} />
-                                                <span className="text-xs font-semibold mt-1">
-                                                    Light
-                                                </span>
-                                            </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {["light", "dark"].map((mode) => {
+                                                const colors = style[mode];
 
-                                            <div
-                                                className="h-20 rounded-lg flex flex-col justify-end p-2 border"
-                                                style={{
-                                                    backgroundColor: style.dark.base200,
-                                                    color: style.dark.content,
-                                                    borderColor: style.dark.base300,
-                                                }}
-                                            >
-                                                <Moon size={17} />
-                                                <span className="text-xs font-semibold mt-1">
-                                                    Dark
-                                                </span>
-                                            </div>
+                                                return (
+                                                    <div
+                                                        key={mode}
+                                                        className="relative flex h-24 flex-col justify-between overflow-hidden rounded-xl border p-3"
+                                                        style={{
+                                                            backgroundColor: colors.base200,
+                                                            color: colors.content,
+                                                            borderColor: colors.base300,
+                                                        }}
+                                                    >
+                                                        <div
+                                                            className="absolute -right-5 -top-5 size-16 rounded-full opacity-20"
+                                                            style={{
+                                                                backgroundColor: accent,
+                                                            }}
+                                                        />
+
+                                                        <div className="relative flex items-center gap-1.5">
+                                                            {mode === "light" ? (
+                                                                <Sun size={15} />
+                                                            ) : (
+                                                                <Moon size={15} />
+                                                            )}
+
+                                                            <span className="text-[10px] font-semibold capitalize">
+                                                                {mode}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="relative flex items-end gap-1">
+                                                            <div
+                                                                className="h-5 w-10 rounded-md"
+                                                                style={{
+                                                                    backgroundColor: colors.base100,
+                                                                }}
+                                                            />
+                                                            <div
+                                                                className="ml-auto h-4 w-8 rounded-md"
+                                                                style={{
+                                                                    backgroundColor: accent,
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
 
-                                        <span className="font-semibold text-sm">
-                                            {style.label}
-                                        </span>
+                                        <div className="mt-4 flex items-center justify-between gap-2">
+                                            <div>
+                                                <p className="text-sm font-bold">
+                                                    {style.label}
+                                                </p>
+                                                <p className="mt-1 text-xs text-base-content/45">
+                                                    Light and dark palette
+                                                </p>
+                                            </div>
 
-                                        <p className="text-xs text-base-content/60 mt-1">
-                                            Bright and dark combination
-                                        </p>
-
-                                        {selected && (
-                                            <span className="absolute top-2 right-2 size-6 rounded-full bg-primary text-primary-content flex items-center justify-center shadow">
-                                                <Check size={14} />
-                                            </span>
-                                        )}
+                                            {selected && (
+                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content">
+                                                    <Check size={15} />
+                                                </span>
+                                            )}
+                                        </div>
                                     </button>
                                 );
                             }
                         )}
                     </div>
 
-                    <p className="text-sm text-base-content/60">
-                        Selected background:{" "}
-                        <span className="font-semibold capitalize">
+                    <p className="mt-5 text-xs text-base-content/45">
+                        Current background:{" "}
+                        <span className="font-bold capitalize text-base-content/70">
                             {backgroundStyle}
                         </span>
                     </p>
                 </section>
 
-                <div className="border-t border-base-300" />
-
                 {/* Live preview */}
-                <section className="space-y-4">
-                    <div>
-                        <h2 className="text-lg font-semibold flex items-center gap-2">
-                            <MessageCircle className="size-5 text-primary" />
-                            Live chat preview
-                        </h2>
-
-                        <p className="text-sm text-base-content/60">
-                            Preview your selected background and message colors.
-                        </p>
-                    </div>
-
-                    <div
-                        className="rounded-2xl border overflow-hidden shadow-sm"
-                        style={{
-                            backgroundColor: currentBackground.base200,
-                            color: currentBackground.content,
-                            borderColor: currentBackground.base300,
-                        }}
-                    >
-                        {/* Chat header */}
-                        <div
-                            className="p-4 flex items-center gap-3 border-b"
-                            style={{
-                                backgroundColor: currentBackground.base100,
-                                borderColor: currentBackground.base300,
-                            }}
-                        >
-                            <div
-                                className="size-10 rounded-full flex items-center justify-center font-semibold text-white"
-                                style={{ backgroundColor: accent }}
-                            >
-                                J
+                <section className="overflow-hidden rounded-3xl border border-base-300/70 bg-base-100/75 shadow-sm backdrop-blur-xl">
+                    <div className="border-b border-base-300/70 p-5 sm:p-7">
+                        <div className="flex items-center gap-3">
+                            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <MessageCircle size={20} />
                             </div>
 
                             <div>
-                                <p className="font-semibold text-sm">
-                                    John Doe
-                                </p>
-
-                                <p className="text-xs opacity-70">
-                                    Online
+                                <h2 className="text-lg font-bold">
+                                    Live chat preview
+                                </h2>
+                                <p className="text-xs text-base-content/50 sm:text-sm">
+                                    See how your selected appearance looks in a conversation.
                                 </p>
                             </div>
-
-                            <Monitor className="ml-auto size-5 opacity-50" />
                         </div>
+                    </div>
 
-                        {/* Messages */}
-                        <div className="p-5 space-y-4 min-h-52">
-                            {PREVIEW_MESSAGES.map((message) => (
-                                <div
-                                    key={message.id}
-                                    className={`flex ${
-                                        message.isSent
-                                            ? "justify-end"
-                                            : "justify-start"
-                                    }`}
-                                >
-                                    <div
-                                        className="max-w-[80%] rounded-2xl p-3 shadow-sm"
-                                        style={{
-                                            backgroundColor: message.isSent
-                                                ? accent
-                                                : currentBackground.base100,
-                                            color: message.isSent
-                                                ? "#ffffff"
-                                                : currentBackground.content,
-                                        }}
-                                    >
-                                        <p className="text-sm">
-                                            {message.content}
-                                        </p>
-
-                                        <p className="text-[10px] mt-2 opacity-70 text-right">
-                                            12:00 PM
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Message input */}
+                    <div
+                        className="p-3 sm:p-6"
+                        style={{
+                            backgroundColor: currentBackground.base200,
+                            color: currentBackground.content,
+                        }}
+                    >
                         <div
-                            className="p-4 border-t flex gap-2"
+                            className="mx-auto max-w-2xl overflow-hidden rounded-2xl border shadow-lg"
                             style={{
-                                backgroundColor: currentBackground.base100,
                                 borderColor: currentBackground.base300,
+                                backgroundColor: currentBackground.base200,
                             }}
                         >
+                            {/* Preview header */}
                             <div
-                                className="flex-1 rounded-full border px-4 py-2 text-sm opacity-70"
+                                className="flex items-center gap-3 border-b p-4"
                                 style={{
+                                    backgroundColor: currentBackground.base100,
                                     borderColor: currentBackground.base300,
                                 }}
                             >
-                                Type a message...
+                                <div className="relative">
+                                    <div
+                                        className="flex size-10 items-center justify-center rounded-full text-sm font-bold text-white"
+                                        style={{ backgroundColor: accent }}
+                                    >
+                                        J
+                                    </div>
+
+                                    <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-base-100 bg-emerald-500" />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold">
+                                        John Doe
+                                    </p>
+                                    <p className="text-xs opacity-60">
+                                        Online
+                                    </p>
+                                </div>
+
+                                <span className="ml-auto rounded-full border border-current/10 px-3 py-1 text-[10px] font-semibold opacity-60">
+                                    Preview
+                                </span>
                             </div>
 
+                            {/* Preview messages */}
+                            <div className="min-h-60 space-y-5 p-4 sm:p-6">
+                                <p className="text-center text-[10px] font-semibold uppercase tracking-widest opacity-40">
+                                    Today
+                                </p>
+
+                                {PREVIEW_MESSAGES.map((message) => (
+                                    <div
+                                        key={message.id}
+                                        className={`flex ${
+                                            message.isSent
+                                                ? "justify-end"
+                                                : "justify-start"
+                                        }`}
+                                    >
+                                        <div
+                                            className="max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%]"
+                                            style={{
+                                                backgroundColor: message.isSent
+                                                    ? accent
+                                                    : currentBackground.base100,
+                                                color: message.isSent
+                                                    ? "#ffffff"
+                                                    : currentBackground.content,
+                                                border: message.isSent
+                                                    ? "none"
+                                                    : `1px solid ${currentBackground.base300}`,
+                                            }}
+                                        >
+                                            <p className="text-sm leading-6">
+                                                {message.content}
+                                            </p>
+
+                                            <div className="mt-2 flex items-center justify-end gap-1.5">
+                                                <span className="text-[10px] opacity-70">
+                                                    12:00 PM
+                                                </span>
+
+                                                {message.isSent && (
+                                                    <Check
+                                                        size={12}
+                                                        className="opacity-80"
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Preview composer */}
                             <div
-                                className="size-10 rounded-full flex items-center justify-center text-white"
-                                style={{ backgroundColor: accent }}
+                                className="flex items-center gap-3 border-t p-3 sm:p-4"
+                                style={{
+                                    backgroundColor: currentBackground.base100,
+                                    borderColor: currentBackground.base300,
+                                }}
                             >
-                                <Send size={18} />
+                                <div
+                                    className="min-w-0 flex-1 rounded-full border px-4 py-3 text-xs opacity-55 sm:text-sm"
+                                    style={{
+                                        borderColor: currentBackground.base300,
+                                    }}
+                                >
+                                    Type a message...
+                                </div>
+
+                                <div
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
+                                    style={{ backgroundColor: accent }}
+                                >
+                                    <Send size={17} />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </section>
+
+                {/* Footer */}
+                <div className="flex items-center justify-center gap-2 pb-2 text-center text-xs text-base-content/40">
+                    <Sparkles size={14} />
+                    Your Chatty experience, your way.
+                </div>
             </div>
         </main>
     );
