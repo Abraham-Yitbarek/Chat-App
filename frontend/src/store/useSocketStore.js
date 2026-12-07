@@ -1,5 +1,6 @@
-import { create } from 'zustand';
-import { io } from 'socket.io-client';
+
+import { create } from "zustand";
+import { io } from "socket.io-client";
 
 const SOCKET_URL = "http://localhost:5001";
 
@@ -7,25 +8,64 @@ export const useSocketStore = create((set, get) => ({
     socket: null,
     onlineUsers: [],
 
-    connectSocket: (userId) => {
+    connectSocket: () => {
         const { socket } = get();
-        // don't connect if already connected
-        if (socket?.connected) return;
+
+        // Reuse an existing socket connection.
+        if (socket) {
+            if (!socket.connected && !socket.active) {
+                socket.connect();
+            }
+
+            return;
+        }
 
         const newSocket = io(SOCKET_URL, {
-            query: { userId },
+            withCredentials: true,
+            autoConnect: false,
+            reconnection: true,
+            reconnectionAttempts: Infinity,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+        });
+
+        newSocket.on("connect", () => {
+            console.log("Socket connected:", newSocket.id);
+        });
+
+        newSocket.on("connect_error", (error) => {
+            console.error(
+                "Socket connection error:",
+                error.message
+            );
         });
 
         newSocket.on("getOnlineUsers", (userIds) => {
             set({ onlineUsers: userIds });
         });
 
+        newSocket.on("disconnect", (reason) => {
+            console.log("Socket disconnected:", reason);
+
+            set({ onlineUsers: [] });
+        });
+
         set({ socket: newSocket });
+
+        newSocket.connect();
     },
 
     disconnectSocket: () => {
         const { socket } = get();
-        if (socket?.connected) socket.disconnect();
-        set({ socket: null, onlineUsers: [] });
+
+        if (socket) {
+            socket.removeAllListeners();
+            socket.disconnect();
+        }
+
+        set({
+            socket: null,
+            onlineUsers: [],
+        });
     },
 }));
